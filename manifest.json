@@ -1,0 +1,10 @@
+{
+  "name": "ArchKit",
+  "description": "A developer toolkit providing software architecture icons and diagram assets for designing clear system diagrams.",
+  "version": "1.0",
+  "manifest_version": 3,
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_icon": "icon.png"
+  }
+}
