@@ -4,8 +4,10 @@ ArchKit is a Chrome extension that helps developers quickly find and reuse softw
 
 ## Features
 
-- Browse categorized icon sets for software and hardware architecture components
-- Search icons by label in real time, including regex queries
+- Browse categorized icon sets for software and hardware architecture components, each tile captioned with its name
+- Search icons by name, acronym or alias in real time, including regex queries
+- Follows the browser's light or dark theme
+- Fully keyboard-driven: the search box is focused on open and arrow keys walk the grid
 - Recolor icons with a built-in palette or custom color picker, or keep each icon's original hue
 - Copy an icon to the clipboard as both a PNG and its SVG source
 - Lightweight, popup-based UI designed for quick access while working
@@ -34,10 +36,22 @@ ArchKit is a Chrome extension that helps developers quickly find and reuse softw
 ## Usage
 
 1. Click the ArchKit extension icon in the browser toolbar.
-2. Use the search box to find an icon by name.
+2. Start typing immediately - the search box is already focused.
 3. Choose a color from the palette or use the color picker, or pick **Original** to restore each icon's designed hue.
 4. Click any icon to copy it to the clipboard.
 5. Paste the icon into your preferred design or documentation tool.
+
+### Keyboard
+
+| Key | Action |
+| --- | --- |
+| *(any character)* | Types into the search box, which is focused on open |
+| Arrow down | From search, jumps into the grid |
+| Arrow keys | Move between icons; down from the last row of Software continues into Hardware |
+| Arrow up | From the top row, returns to the search box |
+| Home / End | First / last icon |
+| Enter or Space | Copies the focused icon |
+| Escape | Clears the search, or closes the popup when the box is already empty |
 
 ### What lands on the clipboard
 
@@ -95,6 +109,8 @@ for n in (16, 32, 48, 128):
 
 ## Notes
 
+- The popup follows the browser's colour scheme via `prefers-color-scheme`; all colours are CSS custom properties on `:root`, redefined for dark mode.
+- The grid's column count lives in CSS as `--grid-columns`, which `popup.js` reads for arrow-key navigation rather than duplicating the number.
 - The extension is entirely popup-driven. There is no background service worker and no content script; the manifest declares neither.
 - `clipboardWrite` is the only permission requested. It is required because the copy path awaits a fetch and a canvas rasterize, which outlives the transient user activation that the click would otherwise supply.
 - All icon sources are fetched once and cached, so searching and recoloring do no further I/O.

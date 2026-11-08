@@ -2,51 +2,51 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <meta name="color-scheme" content="light dark" />
     <title>ArchKit</title>
-    <meta name="color-scheme" content="light" />
-    <meta name="theme-color" content="#f8fafc" />
     <link rel="stylesheet" href="popup.css" />
   </head>
   <body>
     <header class="popup-header">
-      <div class="brand-mark" aria-hidden="true">A</div>
-      <div class="brand-copy">
-        <h1 class="popup-title">ArchKit</h1>
-        <p class="popup-subtitle">
-          The developer's toolkit for architecture diagrams
-        </p>
-      </div>
+      <img
+        class="brand-mark"
+        src="../icons/icon-48.png"
+        alt=""
+        aria-hidden="true"
+      />
+      <h1 class="popup-title">ArchKit</h1>
+      <p class="popup-subtitle" id="icon-total"></p>
     </header>
 
-    <div class="color-controls">
-      <div class="color-controls-header">
-        <label class="color-label" for="custom-color-picker">Icon color</label>
+    <div class="toolbar">
+      <div class="search-bar">
+        <span class="search-icon" aria-hidden="true"></span>
         <input
-          id="custom-color-picker"
-          class="color-input"
-          type="color"
-          value="#3b82f6"
+          id="icon-search"
+          class="icon-search"
+          type="search"
+          placeholder="Search icons, or /regex/"
+          aria-label="Search icons"
+          autocomplete="off"
+          autofocus
         />
       </div>
-      <div
-        id="color-palette"
-        class="color-palette"
-        role="group"
-        aria-label="Preset icon colors"
-      ></div>
-    </div>
-
-    <div class="search-bar">
-      <span class="search-icon" aria-hidden="true"></span>
+      <label class="color-label" for="custom-color-picker">Icon color</label>
       <input
-        id="icon-search"
-        class="icon-search"
-        type="search"
-        placeholder="Search icons"
-        aria-label="Search icons"
-        autocomplete="off"
+        id="custom-color-picker"
+        class="color-input"
+        type="color"
+        value="#3b82f6"
       />
     </div>
+
+    <div
+      id="color-palette"
+      class="color-palette"
+      role="group"
+      aria-label="Preset icon colors"
+    ></div>
+
     <p
       id="copy-status"
       class="copy-status"

@@ -30,6 +30,9 @@ let badgeTimer = null;
 let statusResetTimer = null;
 let lastCopiedButton = null;
 let pendingColorFrame = null;
+// Rendered tiles in DOM order. Keeping the list means arrow-key navigation
+// never has to re-query the document.
+let renderedTiles = [];
 
 const iconSections = [
   {
@@ -219,6 +222,96 @@ const ICON_ALIASES = {
   "USB Stick": ["thumb drive", "flash drive", "usb drive"],
   Webcam: ["web camera", "video call"],
 };
+
+const GRID_COLUMNS_FALLBACK = 4;
+
+// --grid-columns is declared on :root in popup.css, so the stylesheet stays
+// the single source of truth for the grid's shape.
+function gridColumns() {
+  const raw = getComputedStyle(document.documentElement).getPropertyValue(
+    "--grid-columns",
+  );
+  const parsed = Number.parseInt(raw, 10);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : GRID_COLUMNS_FALLBACK;
+}
+
+function focusTileAt(index) {
+  if (renderedTiles.length === 0) {
+    return;
+  }
+
+  const clamped = Math.max(0, Math.min(index, renderedTiles.length - 1));
+  renderedTiles[clamped].focus();
+}
+
+// Arrow keys walk the flattened tile list, so moving down from the last row of
+// Software continues into Hardware rather than dead-ending.
+function handleGridKeydown(event) {
+  const index = renderedTiles.indexOf(event.target);
+  if (index < 0) {
+    return;
+  }
+
+  const columns = gridColumns();
+  const destinations = {
+    ArrowRight: index + 1,
+    ArrowLeft: index - 1,
+    ArrowDown: index + columns,
+    ArrowUp: index - columns,
+    Home: 0,
+    End: renderedTiles.length - 1,
+  };
+
+  const next = destinations[event.key];
+  if (next === undefined) {
+    return;
+  }
+
+  event.preventDefault();
+
+  // Up from the top row goes back to the search box.
+  if (event.key === "ArrowUp" && next < 0) {
+    const searchInput = document.getElementById("icon-search");
+    if (searchInput) {
+      searchInput.focus();
+    }
+    return;
+  }
+
+  focusTileAt(next);
+}
+
+function handleSearchKeydown(event) {
+  if (event.key === "ArrowDown" && renderedTiles.length > 0) {
+    event.preventDefault();
+    focusTileAt(0);
+    return;
+  }
+
+  // Escape clears a query; with the box already empty it is left alone so the
+  // keypress still closes the popup, as it would anywhere else.
+  if (event.key === "Escape" && event.target.value !== "") {
+    event.preventDefault();
+    event.stopPropagation();
+    event.target.value = "";
+    currentQuery = "";
+    showStatus(STATUS_DEFAULT);
+    renderIconSections();
+  }
+}
+
+function renderIconTotal() {
+  const total = document.getElementById("icon-total");
+  if (!total) {
+    return;
+  }
+
+  const count = iconSections.reduce(
+    (sum, section) => sum + section.icons.length,
+    0,
+  );
+  total.textContent = `${count} icons`;
+}
 
 function showStatus(message, isError = false) {
   const status = document.getElementById("copy-status");
@@ -521,6 +614,13 @@ function createIconButton(icon) {
   img.src = recoloredDataUri(icon.src, currentColor) ?? icon.src;
   button.appendChild(img);
 
+  // 62 outline glyphs at 28px are hard to tell apart (Server vs Server Rack vs
+  // NAS), so each tile is captioned rather than relying on the hover tooltip.
+  const label = document.createElement("span");
+  label.className = "icon-item-label";
+  label.textContent = icon.label;
+  button.appendChild(label);
+
   const badge = document.createElement("span");
   badge.className = "copy-badge";
   badge.textContent = "Copied";
@@ -582,6 +682,7 @@ function renderIconSections(sections = null) {
   const query = currentQuery.trim();
   const resolvedSections = sections ?? filterIconSections(currentQuery).sections;
   container.textContent = "";
+  renderedTiles = [];
 
   if (resolvedSections.length === 0) {
     const empty = document.createElement("div");
@@ -599,13 +700,21 @@ function renderIconSections(sections = null) {
 
     const title = document.createElement("h2");
     title.textContent = section.title;
+
+    const count = document.createElement("span");
+    count.className = "icon-section-count";
+    count.textContent = String(section.icons.length);
+    title.appendChild(count);
+
     sectionEl.appendChild(title);
 
     const grid = document.createElement("div");
     grid.className = "icon-grid";
 
     section.icons.forEach((icon) => {
-      grid.appendChild(createIconButton(icon));
+      const tile = createIconButton(icon);
+      renderedTiles.push(tile);
+      grid.appendChild(tile);
     });
 
     sectionEl.appendChild(grid);
@@ -627,7 +736,13 @@ document.addEventListener("DOMContentLoaded", async () => {
   const searchInput = document.getElementById("icon-search");
   if (searchInput) {
     searchInput.addEventListener("input", handleSearchInput);
+    searchInput.addEventListener("keydown", handleSearchKeydown);
+    // The autofocus attribute is unreliable in extension popups, so the focus
+    // is also set explicitly - before the await, so typing works immediately.
+    searchInput.focus();
   }
+
+  document.addEventListener("keydown", handleGridKeydown);
 
   const colorPicker = document.getElementById("custom-color-picker");
   if (colorPicker) {
@@ -641,6 +756,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
   }
 
+  renderIconTotal();
   renderColorPalette();
   showStatus(STATUS_LOADING);
 
