@@ -7,6 +7,8 @@
   --shadow: rgba(15, 23, 42, 0.08);
   --accent: #2563eb;
   --accent-soft: rgba(37, 99, 235, 0.12);
+  /* 6.3:1 on the #f8fafc surface; the previous #f87171 was 2.7:1. */
+  --danger: #b91c1c;
 }
 
 html {
@@ -19,7 +21,6 @@ body {
   max-height: 100vh;
   padding: 16px 16px 0 16px;
   font-family:
-    sans-serif,
     system-ui,
     -apple-system,
     BlinkMacSystemFont,
@@ -32,22 +33,22 @@ body {
   flex-direction: column;
 }
 
-body::-webkit-scrollbar {
+#icons-container::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 
-body::-webkit-scrollbar-track {
+#icons-container::-webkit-scrollbar-track {
   background: rgba(15, 23, 42, 0.05);
   border-radius: 999px;
 }
 
-body::-webkit-scrollbar-thumb {
+#icons-container::-webkit-scrollbar-thumb {
   background: rgba(37, 99, 235, 0.5);
   border-radius: 999px;
 }
 
-body::-webkit-scrollbar-thumb:hover {
+#icons-container::-webkit-scrollbar-thumb:hover {
   background: rgba(37, 99, 235, 0.7);
 }
 
@@ -100,17 +101,15 @@ body::-webkit-scrollbar-thumb:hover {
   color: rgba(15, 23, 42, 0.7);
 }
 
-.page-title {
-  margin: 0 0 8px;
-  font-size: 1rem;
-  text-transform: uppercase;
-  letter-spacing: 0.16em;
-  color: rgba(17, 24, 39, 0.75);
+.copy-status.is-error {
+  color: var(--danger);
 }
 
 .copy-status {
-  margin-bottom: 12px;
+  margin: 0 0 12px;
+  min-height: 1.15rem;
   font-size: 0.92rem;
+  line-height: 1.15rem;
   opacity: 0.88;
 }
 
@@ -191,6 +190,21 @@ body::-webkit-scrollbar-thumb:hover {
   background: var(--swatch-color);
 }
 
+/* The Original entry stands for "every icon's own hue", so it shows the
+   spectrum rather than a single --swatch-color. */
+.color-swatch.is-original {
+  background: conic-gradient(
+    from 140deg,
+    #ef4444,
+    #f59e0b,
+    #10b981,
+    #3b82f6,
+    #8b5cf6,
+    #ec4899,
+    #ef4444
+  );
+}
+
 .color-swatch:hover {
   transform: translateY(-1px);
   box-shadow: 0 6px 12px rgba(15, 23, 42, 0.16);
@@ -213,7 +227,7 @@ body::-webkit-scrollbar-thumb:hover {
   transform: translateY(-50%);
   width: 18px;
   height: 18px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='%233b82f6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 19a8 8 0 1 0-8-8 8 8 0 0 0 8 8z'/%3E%3Cpath d='M21 21l-4.3-4.3'/%3E%3E%3C/g%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='%233b82f6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 19a8 8 0 1 0-8-8 8 8 0 0 0 8 8z'/%3E%3Cpath d='M21 21l-4.3-4.3'/%3E%3C/g%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-size: contain;
   opacity: 0.76;
@@ -271,7 +285,7 @@ body::-webkit-scrollbar-thumb:hover {
   margin-bottom: 20px;
 }
 
-.icon-section h4 {
+.icon-section h2 {
   margin: 0 0 10px;
   font-size: 0.85rem;
   text-transform: uppercase;
@@ -287,12 +301,15 @@ body::-webkit-scrollbar-thumb:hover {
 
 .icon-item {
   all: unset;
+  /* `all: unset` resets box-sizing to content-box, which made each tile
+     48px + 16px padding + 2px border = 66px inside a ~61px grid track. */
+  box-sizing: border-box;
   display: inline-flex;
   position: relative;
   align-items: center;
   justify-content: center;
-  width: 48px;
-  height: 48px;
+  width: 100%;
+  aspect-ratio: 1 / 1;
   padding: 8px;
   border-radius: 16px;
   background: var(--surface);

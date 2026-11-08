@@ -1,6 +1,8 @@
-<html>
+<!doctype html>
+<html lang="en">
   <head>
-    <title>Archkit</title>
+    <meta charset="utf-8" />
+    <title>ArchKit</title>
     <meta name="color-scheme" content="light" />
     <meta name="theme-color" content="#f8fafc" />
     <link rel="stylesheet" href="popup.css" />
@@ -9,7 +11,7 @@
     <header class="popup-header">
       <div class="brand-mark" aria-hidden="true">A</div>
       <div class="brand-copy">
-        <h1 class="popup-title">Archkit</h1>
+        <h1 class="popup-title">ArchKit</h1>
         <p class="popup-subtitle">
           The developer's toolkit for architecture diagrams
         </p>
@@ -24,14 +26,13 @@
           class="color-input"
           type="color"
           value="#3b82f6"
-          aria-label="Choose icon color"
         />
       </div>
       <div
         id="color-palette"
         class="color-palette"
         role="group"
-        aria-label="Choose icon color"
+        aria-label="Preset icon colors"
       ></div>
     </div>
 
@@ -46,6 +47,12 @@
         autocomplete="off"
       />
     </div>
+    <p
+      id="copy-status"
+      class="copy-status"
+      role="status"
+      aria-live="polite"
+    ></p>
     <div id="icons-container"></div>
     <script src="popup.js"></script>
   </body>

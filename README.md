@@ -5,9 +5,9 @@ ArchKit is a Chrome extension that helps developers quickly find and reuse softw
 ## Features
 
 - Browse categorized icon sets for software and hardware architecture components
-- Search icons by label in real time
-- Recolor icons with a built-in palette or custom color picker
-- Copy selected SVG icons to the clipboard with one click
+- Search icons by label in real time, including regex queries
+- Recolor icons with a built-in palette or custom color picker, or keep each icon's original hue
+- Copy an icon to the clipboard as both a PNG and its SVG source
 - Lightweight, popup-based UI designed for quick access while working
 
 ## Project structure
@@ -15,12 +15,12 @@ ArchKit is a Chrome extension that helps developers quickly find and reuse softw
 - [manifest.json](manifest.json) — Chrome extension manifest for Manifest V3
 - [popup/popup.html](popup/popup.html) — popup UI structure
 - [popup/popup.css](popup/popup.css) — popup styling and layout
-- [popup/popup.js](popup/popup.js) — icon data, search/filter logic, recoloring, and clipboard behavior
+- [popup/popup.js](popup/popup.js) — icon registry, search/filter logic, recoloring, and clipboard behavior
 - [images/](images/) — SVG icon assets grouped by category
   - [images/software](images/software)
   - [images/hardware](images/hardware)
-- [background.js](background.js) — reserved for future extension background logic
-- [scripts/content.js](scripts/content.js) — reserved for future content-script behavior
+- [icons/](icons/) — extension icons at 16, 32, 48 and 128 px, generated from `icon.png`
+- [scripts/check-icons.mjs](scripts/check-icons.mjs) — verifies the icon registry matches the files on disk
 
 ## Installation
 
@@ -35,17 +35,51 @@ ArchKit is a Chrome extension that helps developers quickly find and reuse softw
 
 1. Click the ArchKit extension icon in the browser toolbar.
 2. Use the search box to find an icon by name.
-3. Choose a color from the palette or use the color picker.
+3. Choose a color from the palette or use the color picker, or pick **Original** to restore each icon's designed hue.
 4. Click any icon to copy it to the clipboard.
 5. Paste the icon into your preferred design or documentation tool.
+
+### What lands on the clipboard
+
+Each copy writes two representations at once, and the paste target picks whichever it understands:
+
+- **PNG** (256 px, transparent background) — for Google Slides, Docs, Word, Figma
+- **SVG source** as plain text — for draw.io, Excalidraw, code editors, anywhere that accepts markup
+
+Chrome's async clipboard API refuses `image/svg+xml` on write, which is why the SVG travels as text rather than as an image flavor.
+
+### Searching
+
+Plain text matches an icon label case-insensitively. A query wrapped in slashes is treated as a regular expression, so `/^S/` finds every icon whose label starts with S, and `/(cpu|gpu)/i` finds both. An unparseable pattern reports itself in the status line rather than failing silently.
 
 ## Customization
 
 ### Adding new icons
 
-- Place new SVG files in the appropriate folder under [images/software](images/software) or [images/hardware](images/hardware).
-- Add the new icon metadata to the icon list in [popup/popup.js](popup/popup.js).
-- Each icon entry needs a label and a relative path to the SVG file.
+1. Place the new SVG in [images/software](images/software) or [images/hardware](images/hardware), named `<Label> icon.svg`.
+2. Add a matching entry to `iconSections` in [popup/popup.js](popup/popup.js) — a label and a relative path.
+3. Run the sync check:
+
+   ```sh
+   node scripts/check-icons.mjs
+   ```
+
+Step 2 is required: Manifest V3 cannot enumerate a packaged extension's own files at runtime, so the registry is a hand-written list rather than something derived from the folder. The check script exists because that list can drift — it reports files that are on disk but unregistered (invisible in the popup), entries pointing at missing files, duplicates, and labels that disagree with their filename.
+
+Icons are expected to be stroke-only (`fill="none"` with `stroke="…"` paths) on a 48×48 viewBox. Recoloring rewrites stroke attributes, so a filled icon will not respond to the palette.
+
+### Regenerating the extension icons
+
+The files in [icons/](icons/) are downscaled from the 1254×1254 `icon.png` source:
+
+```sh
+python -c "
+from PIL import Image
+src = Image.open('icon.png').convert('RGBA')
+for n in (16, 32, 48, 128):
+    src.resize((n, n), Image.LANCZOS).save(f'icons/icon-{n}.png', optimize=True)
+"
+```
 
 ### Updating the UI
 
@@ -55,15 +89,19 @@ ArchKit is a Chrome extension that helps developers quickly find and reuse softw
 
 ## Notes
 
-- The extension currently uses a popup-driven workflow and does not rely on a background service worker.
-- The files [background.js](background.js) and [scripts/content.js](scripts/content.js) are present but currently empty, and can be used later for additional extension functionality.
+- The extension is entirely popup-driven. There is no background service worker and no content script; the manifest declares neither.
+- `clipboardWrite` is the only permission requested. It is required because the copy path awaits a fetch and a canvas rasterize, which outlives the transient user activation that the click would otherwise supply.
+- All icon sources are fetched once and cached, so searching and recoloring do no further I/O.
 
 ## Development tips
 
-- Keep icon file names descriptive and consistent.
+- Keep icon file names descriptive and consistent with the `<Label> icon.svg` convention — the sync check depends on it.
 - Prefer SVG assets because they scale well and work nicely with the recoloring flow.
 - When adding many icons, group them by category and keep the labels concise and searchable.
+- Run `node scripts/check-icons.mjs` before committing an icon change.
 
 ## License
 
-This project is provided as-is for personal and educational use. If you plan to redistribute or commercialize it, review the licensing of the included icon assets before doing so.
+Released under the [MIT License](LICENSE).
+
+The license covers this project's code. If you plan to redistribute or commercialize ArchKit, confirm the provenance and licensing of the SVG assets in [images/](images/) separately — that is not something the MIT license on this repository can grant on their behalf.
