@@ -9,6 +9,9 @@
  * popup.js, so it could not be browsed, searched or copied. This script makes
  * that class of drift loud.
  *
+ * It also checks that every key in ICON_ALIASES names a real icon label, so
+ * renaming an icon cannot silently orphan its search aliases.
+ *
  * Usage:  node scripts/check-icons.mjs
  * Exits 0 when in sync, 1 otherwise.
  */
@@ -30,6 +33,27 @@ function registryEntries() {
   }
 
   return entries;
+}
+
+function aliasKeys() {
+  const source = readFileSync(join(root, "popup/popup.js"), "utf8");
+  const start = source.indexOf("const ICON_ALIASES = {");
+  if (start < 0) {
+    return null;
+  }
+
+  const end = source.indexOf("\n};", start);
+  const block = source.slice(start, end);
+  const keys = [];
+
+  // Keys are either quoted ("AI Model") or bare identifiers (Database).
+  for (const [, quoted, bare] of block.matchAll(
+    /^\s{2}(?:"([^"]+)"|([A-Za-z_$][\w$]*)):\s*\[/gm,
+  )) {
+    keys.push(quoted ?? bare);
+  }
+
+  return keys;
 }
 
 function diskFiles() {
@@ -67,6 +91,23 @@ for (const { label, src } of entries) {
   }
 }
 
+const keys = aliasKeys();
+if (keys === null) {
+  problems.push("could not locate ICON_ALIASES in popup/popup.js");
+} else {
+  const labels = new Set(entries.map((entry) => entry.label));
+  for (const key of keys) {
+    if (!labels.has(key)) {
+      problems.push(`ICON_ALIASES key is not an icon label: "${key}"`);
+    }
+  }
+
+  const dupeKeys = keys.filter((key, i, all) => all.indexOf(key) !== i);
+  for (const key of new Set(dupeKeys)) {
+    problems.push(`ICON_ALIASES key appears twice: "${key}"`);
+  }
+}
+
 const duplicates = entries
   .map((entry) => entry.src)
   .filter((src, i, all) => all.indexOf(src) !== i);
@@ -83,5 +124,6 @@ if (problems.length > 0) {
 }
 
 console.log(
-  `icon registry in sync: ${entries.length} entries, ${onDisk.size} files`,
+  `icon registry in sync: ${entries.length} entries, ${onDisk.size} files, ` +
+    `${keys?.length ?? 0} aliased`,
 );

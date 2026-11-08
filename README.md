@@ -50,7 +50,13 @@ Chrome's async clipboard API refuses `image/svg+xml` on write, which is why the 
 
 ### Searching
 
-Plain text matches an icon label case-insensitively. A query wrapped in slashes is treated as a regular expression, so `/^S/` finds every icon whose label starts with S, and `/(cpu|gpu)/i` finds both. An unparseable pattern reports itself in the status line rather than failing silently.
+Plain text matches an icon's **label, its acronym, and its aliases**, case-insensitively. So `db` finds Database, `k8s` finds Kubernetes, `lb` finds Load Balancer, `s3` finds Storage Bucket, and product names like `redis`, `docker`, `lambda` or `nvme` find the component they belong to.
+
+Aliases live in `ICON_ALIASES` in [popup/popup.js](popup/popup.js), keyed by label. Multi-word labels get their acronym for free, so only idiomatic and product names need an entry there. `node scripts/check-icons.mjs` verifies every key names a real label, so renaming an icon cannot silently orphan its aliases.
+
+A query wrapped in slashes is treated as a regular expression and matched against **labels only** — `/^S/` finds every icon whose label starts with S, and `/(cpu|gpu)/i` finds both. Regex deliberately ignores aliases so that anchored patterns stay predictable. An unparseable pattern reports itself in the status line rather than failing silently.
+
+Because plain-text matching is substring-based, a very short query can pull in coincidental hits (`ap` matches Access Point, but also Laptop and Web App). The icon you meant is always in the results.
 
 ## Customization
 

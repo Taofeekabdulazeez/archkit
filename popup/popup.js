@@ -148,6 +148,78 @@ const iconSections = [
   },
 ];
 
+// Names people actually type that the labels do not contain. Two-word labels
+// get their acronym for free (see acronymOf), so only idiomatic names and
+// product names belong here. Keys must match a label exactly;
+// scripts/check-icons.mjs enforces that.
+const ICON_ALIASES = {
+  // software
+  "AI Model": ["ml", "llm", "inference", "model"],
+  "API Gateway": ["gateway", "rest", "graphql"],
+  Alert: ["alarm", "pager", "incident"],
+  Analytics: ["bi", "reporting", "metrics"],
+  "Auth Service": ["authentication", "oauth", "sso", "login", "identity"],
+  Cache: ["redis", "memcached", "memcache"],
+  CDN: ["edge", "cloudfront", "content delivery"],
+  Cloud: ["aws", "azure", "gcp"],
+  Container: ["docker", "image", "pod"],
+  Database: ["db", "sql", "postgres", "mysql", "rdbms"],
+  DNS: ["domain", "nameserver", "route53"],
+  "Email Service": ["smtp", "mail", "sendgrid"],
+  Firewall: ["waf", "security group", "acl"],
+  Function: ["lambda", "serverless", "faas"],
+  "Git Repo": ["github", "gitlab", "vcs", "version control", "scm"],
+  Kubernetes: ["k8s", "orchestration", "kube"],
+  "Load Balancer": ["alb", "nlb", "nginx", "reverse proxy", "haproxy"],
+  Logging: ["logs", "elk", "syslog"],
+  "Message Queue": ["kafka", "rabbitmq", "pubsub", "broker", "sqs", "queue"],
+  Microservice: ["service"],
+  Monitoring: ["prometheus", "observability", "grafana", "apm"],
+  Notification: ["push", "webhook", "sns"],
+  Payment: ["stripe", "billing", "checkout"],
+  Scheduler: ["cron", "job", "batch"],
+  Search: ["elasticsearch", "opensearch", "index", "solr"],
+  Server: ["vm", "instance", "ec2", "host"],
+  "Service Mesh": ["istio", "envoy", "linkerd", "sidecar"],
+  "Storage Bucket": ["s3", "blob", "object storage", "gcs"],
+  User: ["person", "actor", "client"],
+  "User Group": ["team", "role", "tenant"],
+  VPN: ["tunnel", "ipsec", "wireguard"],
+  "Web App": ["frontend", "spa", "website", "browser"],
+
+  // hardware
+  "Access Point": ["wifi", "wireless", "wlan"],
+  "Bluetooth Device": ["ble"],
+  Camera: ["cctv", "surveillance"],
+  CPU: ["processor", "chip", "soc"],
+  "Desktop PC": ["computer", "workstation", "tower"],
+  Drone: ["uav", "quadcopter"],
+  "Ethernet Cable": ["rj45", "lan cable", "patch cable"],
+  "GPS Module": ["gps", "geolocation", "gnss"],
+  GPU: ["graphics card", "video card", "accelerator"],
+  "Hard Drive": ["hdd", "disk", "spinning disk"],
+  "IoT Sensor": ["sensor", "telemetry", "probe"],
+  Keyboard: ["keypad"],
+  Laptop: ["notebook", "macbook"],
+  Modem: ["dsl", "broadband"],
+  Monitor: ["display", "screen"],
+  Mouse: ["trackpad", "pointer"],
+  NAS: ["network storage", "file server"],
+  "Network Switch": ["switch", "managed switch"],
+  "Power Supply": ["psu", "power unit"],
+  Printer: ["scanner", "mfp"],
+  RAM: ["memory", "dimm", "dram"],
+  "Raspberry Pi": ["rpi", "sbc", "single board"],
+  Router: ["gateway", "home router"],
+  "Server Rack": ["rack", "datacenter", "cabinet"],
+  Smartphone: ["phone", "mobile", "iphone", "android"],
+  Smartwatch: ["wearable", "watch"],
+  SSD: ["nvme", "flash", "solid state"],
+  Tablet: ["ipad", "slate"],
+  "USB Stick": ["thumb drive", "flash drive", "usb drive"],
+  Webcam: ["web camera", "video call"],
+};
+
 function showStatus(message, isError = false) {
   const status = document.getElementById("copy-status");
   if (!status) return;
@@ -155,48 +227,89 @@ function showStatus(message, isError = false) {
   status.classList.toggle("is-error", isError);
 }
 
-function escapeRegExp(value) {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+// "Load Balancer" -> "lb". Single-word labels have no useful acronym.
+function acronymOf(label) {
+  const words = label.split(/\s+/).filter(Boolean);
+  if (words.length < 2) {
+    return null;
+  }
+
+  return words.map((word) => word[0]).join("").toLowerCase();
 }
 
-function createSearchRegex(query) {
+const searchTermsCache = new Map();
+
+// Everything a plain-text query can match for one icon: its label, its
+// acronym, and any curated aliases.
+function searchTermsFor(icon) {
+  let terms = searchTermsCache.get(icon.label);
+  if (terms === undefined) {
+    const acronym = acronymOf(icon.label);
+    terms = [
+      icon.label.toLowerCase(),
+      ...(acronym ? [acronym] : []),
+      ...(ICON_ALIASES[icon.label] ?? []).map((alias) => alias.toLowerCase()),
+    ];
+    searchTermsCache.set(icon.label, terms);
+  }
+
+  return terms;
+}
+
+function isRegexLiteral(query) {
+  return query.startsWith("/") && query.lastIndexOf("/") > 0;
+}
+
+function compileRegexLiteral(query) {
+  const lastSlash = query.lastIndexOf("/");
+
+  try {
+    return new RegExp(query.slice(1, lastSlash), query.slice(lastSlash + 1) || "i");
+  } catch (error) {
+    return null;
+  }
+}
+
+// Returns a predicate, or null for "match everything", or false for a regex
+// that would not compile.
+function createMatcher(query) {
   const trimmed = query.trim();
   if (!trimmed) {
     return null;
   }
 
-  if (trimmed.startsWith("/") && trimmed.lastIndexOf("/") > 0) {
-    const lastSlash = trimmed.lastIndexOf("/");
-    const pattern = trimmed.slice(1, lastSlash);
-    const flags = trimmed.slice(lastSlash + 1);
-
-    try {
-      return new RegExp(pattern, flags || "i");
-    } catch (error) {
+  if (isRegexLiteral(trimmed)) {
+    const regex = compileRegexLiteral(trimmed);
+    if (regex === null) {
       return false;
     }
+
+    // A regex is a precision tool, so it is matched against labels only.
+    // Letting /^s/ also hit aliases would make such patterns unpredictable.
+    return (icon) => regex.test(icon.label);
   }
 
-  return new RegExp(escapeRegExp(trimmed), "i");
+  const needle = trimmed.toLowerCase();
+  return (icon) => searchTermsFor(icon).some((term) => term.includes(needle));
 }
 
 // Pure: reports what matched and whether the query was a broken regex, and
 // leaves the messaging to its caller. It used to call showStatus() itself,
 // which meant an unrelated colour change overwrote the status line.
 function filterIconSections(query) {
-  if (!query.trim()) {
+  const matcher = createMatcher(query);
+  if (matcher === null) {
     return { sections: iconSections, invalidRegex: false };
   }
 
-  const regex = createSearchRegex(query);
-  if (regex === false) {
+  if (matcher === false) {
     return { sections: [], invalidRegex: true };
   }
 
   const sections = iconSections
     .map((section) => ({
       ...section,
-      icons: section.icons.filter((icon) => regex.test(icon.label)),
+      icons: section.icons.filter(matcher),
     }))
     .filter((section) => section.icons.length > 0);
 
