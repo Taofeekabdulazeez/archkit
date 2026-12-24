@@ -1,0 +1,23 @@
+name: Check icon registry
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check-icons:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Syntax check popup script
+        run: node --check popup/popup.js
+
+      - name: Verify registry matches icon assets
+        run: node scripts/check-icons.mjs

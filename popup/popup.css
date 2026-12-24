@@ -1,12 +1,37 @@
 :root {
-  color-scheme: light;
-  color: #111827;
-  background: #f8fafc;
+  color-scheme: light dark;
+
+  /* The grid's column count lives here so popup.js can read it for arrow-key
+     navigation instead of duplicating the number. */
+  --grid-columns: 4;
+
+  --bg: #f8fafc;
   --surface: #ffffff;
-  --surface-border: rgba(17, 24, 39, 0.08);
+  --border: rgba(17, 24, 39, 0.08);
   --shadow: rgba(15, 23, 42, 0.08);
+  --text: #111827;
+  --text-muted: rgba(17, 24, 39, 0.62);
   --accent: #2563eb;
   --accent-soft: rgba(37, 99, 235, 0.12);
+  --accent-ring: rgba(37, 99, 235, 0.25);
+  /* 6.3:1 on --bg; the original #f87171 was 2.7:1. */
+  --danger: #b91c1c;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --border: rgba(148, 163, 184, 0.18);
+    --shadow: rgba(0, 0, 0, 0.45);
+    --text: #e2e8f0;
+    --text-muted: rgba(226, 232, 240, 0.62);
+    --accent: #60a5fa;
+    --accent-soft: rgba(96, 165, 250, 0.16);
+    --accent-ring: rgba(96, 165, 250, 0.35);
+    /* 9.5:1 on the dark --bg. */
+    --danger: #fca5a5;
+  }
 }
 
 html {
@@ -17,134 +42,114 @@ body {
   margin: 0;
   min-width: 450px;
   max-height: 100vh;
-  padding: 16px 16px 0 16px;
+  padding: 12px 14px 0 14px;
   font-family:
-    sans-serif,
     system-ui,
     -apple-system,
     BlinkMacSystemFont,
     "Segoe UI",
     sans-serif;
-  background: #f8fafc;
-  color: #111827;
+  background: var(--bg);
+  color: var(--text);
   overflow: hidden;
   display: flex;
   flex-direction: column;
 }
 
-body::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-
-body::-webkit-scrollbar-track {
-  background: rgba(15, 23, 42, 0.05);
-  border-radius: 999px;
-}
-
-body::-webkit-scrollbar-thumb {
-  background: rgba(37, 99, 235, 0.5);
-  border-radius: 999px;
-}
-
-body::-webkit-scrollbar-thumb:hover {
-  background: rgba(37, 99, 235, 0.7);
-}
+/* ---------- header: one compact row ---------- */
 
 .popup-header {
   display: flex;
   align-items: center;
-  gap: 12px;
-  margin-bottom: 12px;
-  padding: 12px 14px;
-  border-radius: 18px;
-  background: linear-gradient(
-    135deg,
-    rgba(37, 99, 235, 0.12),
-    rgba(14, 165, 233, 0.08)
-  );
-  border: 1px solid rgba(37, 99, 235, 0.16);
-  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.06);
+  gap: 9px;
+  margin-bottom: 10px;
 }
 
 .brand-mark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 14px;
-  background: linear-gradient(135deg, #2563eb, #0ea5e9);
-  color: white;
-  font-size: 1.1rem;
-  font-weight: 800;
-  box-shadow: 0 8px 16px rgba(37, 99, 235, 0.24);
-}
-
-.brand-copy {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  flex: none;
 }
 
 .popup-title {
   margin: 0;
-  font-size: 1rem;
-  font-weight: 800;
-  color: #0f172a;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--text);
 }
 
 .popup-subtitle {
-  margin: 0;
-  font-size: 0.8rem;
-  color: rgba(15, 23, 42, 0.7);
+  margin: 0 0 0 auto;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
 }
 
-.page-title {
-  margin: 0 0 8px;
-  font-size: 1rem;
-  text-transform: uppercase;
-  letter-spacing: 0.16em;
-  color: rgba(17, 24, 39, 0.75);
-}
+/* ---------- toolbar: search + colour picker, no bordered card ---------- */
 
-.copy-status {
-  margin-bottom: 12px;
-  font-size: 0.92rem;
-  opacity: 0.88;
-}
-
-.color-controls {
-  margin-bottom: 12px;
-  padding: 10px 11px;
-  border-radius: 14px;
-  background: var(--surface);
-  border: 1px solid var(--surface-border);
-  box-shadow: 0 8px 18px var(--shadow);
-}
-
-.color-controls-header {
+.toolbar {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 8px;
   margin-bottom: 8px;
 }
 
-.color-label {
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: rgba(17, 24, 39, 0.76);
+.search-bar {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.search-icon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 16px;
+  height: 16px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='%233b82f6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 19a8 8 0 1 0-8-8 8 8 0 0 0 8 8z'/%3E%3Cpath d='M21 21l-4.3-4.3'/%3E%3C/g%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-size: contain;
+  opacity: 0.8;
+  pointer-events: none;
+}
+
+.icon-search {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 9px 12px 9px 36px;
+  border-radius: 11px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+  font-size: 0.86rem;
+  box-shadow: 0 1px 2px var(--shadow);
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+.icon-search::placeholder {
+  color: var(--text-muted);
+}
+
+.icon-search:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-ring);
 }
 
 .color-input {
-  width: 34px;
-  height: 34px;
+  width: 32px;
+  height: 32px;
+  flex: none;
   padding: 0;
-  border: 2px solid rgba(15, 23, 42, 0.16);
-  border-radius: 999px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
   background: linear-gradient(
     135deg,
     #ff4d4f 0%,
@@ -155,7 +160,7 @@ body::-webkit-scrollbar-thumb:hover {
     #ec4899 100%
   );
   cursor: pointer;
-  box-shadow: 0 6px 12px rgba(15, 23, 42, 0.12);
+  box-shadow: 0 1px 2px var(--shadow);
   overflow: hidden;
 }
 
@@ -170,15 +175,32 @@ body::-webkit-scrollbar-thumb:hover {
   height: 100%;
 }
 
+/* The picker's gradient already reads as "pick a colour", so the text label is
+   hidden visually but kept for assistive tech. */
+.color-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- palette ---------- */
+
 .color-palette {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 5px;
+  margin-bottom: 8px;
 }
 
 .color-swatch {
-  width: 24px;
-  height: 24px;
+  width: 22px;
+  height: 22px;
   padding: 0;
   border: 2px solid transparent;
   border-radius: 999px;
@@ -187,68 +209,55 @@ body::-webkit-scrollbar-thumb:hover {
     transform 0.15s ease,
     box-shadow 0.15s ease,
     border-color 0.15s ease;
-  box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.12);
+  box-shadow: inset 0 0 0 1px var(--border);
   background: var(--swatch-color);
+}
+
+/* The Original entry stands for "every icon's own hue", so it shows the
+   spectrum rather than a single --swatch-color. */
+.color-swatch.is-original {
+  background: conic-gradient(
+    from 140deg,
+    #ef4444,
+    #f59e0b,
+    #10b981,
+    #3b82f6,
+    #8b5cf6,
+    #ec4899,
+    #ef4444
+  );
 }
 
 .color-swatch:hover {
   transform: translateY(-1px);
-  box-shadow: 0 6px 12px rgba(15, 23, 42, 0.16);
+  box-shadow: 0 4px 8px var(--shadow);
 }
 
 .color-swatch.active {
-  border-color: rgba(15, 23, 42, 0.85);
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.25);
+  border-color: var(--text);
+  box-shadow: 0 0 0 3px var(--accent-ring);
 }
 
-.search-bar {
-  margin-bottom: 12px;
-  position: relative;
+.color-swatch:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
-.search-icon {
-  position: absolute;
-  left: 14px;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 18px;
-  height: 18px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='%233b82f6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 19a8 8 0 1 0-8-8 8 8 0 0 0 8 8z'/%3E%3Cpath d='M21 21l-4.3-4.3'/%3E%3E%3C/g%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-size: contain;
-  opacity: 0.76;
-  pointer-events: none;
+/* ---------- status ---------- */
+
+.copy-status {
+  margin: 0 0 8px;
+  min-height: 1.05rem;
+  font-size: 0.76rem;
+  line-height: 1.05rem;
+  color: var(--text-muted);
 }
 
-.icon-search {
-  width: 100%;
-  min-width: 0;
-  padding: 14px 16px 14px 44px;
-  border-radius: 18px;
-  border: 1px solid rgba(15, 23, 42, 0.12);
-  background: var(--surface);
-  color: inherit;
-  font: inherit;
-  font-size: 0.95rem;
-  letter-spacing: 0.01em;
-  box-shadow: 0 18px 36px rgba(15, 23, 42, 0.06);
-  transition:
-    border-color 0.18s ease,
-    box-shadow 0.18s ease,
-    transform 0.15s ease;
+.copy-status.is-error {
+  color: var(--danger);
 }
 
-.icon-search::placeholder {
-  color: rgba(100, 116, 139, 0.8);
-  font-style: italic;
-}
-
-.icon-search:focus {
-  outline: none;
-  border-color: rgba(37, 99, 235, 0.8);
-  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
-  transform: translateY(-1px);
-}
+/* ---------- scrolling icon area ---------- */
 
 #icons-container {
   flex: 1 1 auto;
@@ -257,116 +266,178 @@ body::-webkit-scrollbar-thumb:hover {
   padding-right: 4px;
 }
 
+#icons-container::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+#icons-container::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+#icons-container::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 999px;
+}
+
+#icons-container::-webkit-scrollbar-thumb:hover {
+  background: var(--accent);
+}
+
 .no-results {
-  color: rgba(17, 24, 39, 0.96);
-  font-size: 0.95rem;
-  padding: 18px 14px;
-  border-radius: 16px;
-  background: rgba(37, 99, 235, 0.14);
-  border: 1px solid rgba(37, 99, 235, 0.2);
+  color: var(--text);
+  font-size: 0.85rem;
+  padding: 20px 14px;
+  border-radius: 12px;
+  background: var(--accent-soft);
+  border: 1px solid var(--border);
   text-align: center;
 }
 
 .icon-section {
-  margin-bottom: 20px;
+  margin-bottom: 14px;
 }
 
-.icon-section h4 {
-  margin: 0 0 10px;
-  font-size: 0.85rem;
+/* Pinned while its own section scrolls, so the category stays visible. Needs
+   an opaque background or tiles show through underneath. */
+.icon-section h2 {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin: 0 0 8px;
+  padding: 4px 0 6px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  font-size: 0.7rem;
+  font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.14em;
-  color: rgba(17, 24, 39, 0.7);
+  letter-spacing: 0.12em;
+  color: var(--text-muted);
+}
+
+.icon-section-count {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: none;
+  opacity: 0.75;
+  font-variant-numeric: tabular-nums;
 }
 
 .icon-grid {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
+  gap: 6px;
 }
+
+/* ---------- tile ---------- */
 
 .icon-item {
   all: unset;
-  display: inline-flex;
+  /* `all: unset` resets box-sizing to content-box, which previously made each
+     tile overflow its grid track. */
+  box-sizing: border-box;
+  display: flex;
   position: relative;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  width: 48px;
-  height: 48px;
-  padding: 8px;
-  border-radius: 16px;
+  gap: 6px;
+  width: 100%;
+  min-height: 84px;
+  padding: 11px 5px 9px;
+  border-radius: 12px;
   background: var(--surface);
-  border: 1px solid var(--surface-border);
-  box-shadow: 0 6px 12px var(--shadow);
+  border: 1px solid var(--border);
+  box-shadow: 0 1px 2px var(--shadow);
   cursor: pointer;
   transition:
     background 0.15s ease,
     border-color 0.15s ease,
-    box-shadow 0.15s ease;
+    box-shadow 0.15s ease,
+    transform 0.15s ease;
   min-width: 0;
 }
 
 .icon-item:hover {
-  background: rgba(37, 99, 235, 0.18);
-  border-color: rgba(37, 99, 235, 0.35);
-  box-shadow: 0 10px 14px rgba(15, 23, 42, 0.14);
-}
-
-.icon-item:hover::after {
-  content: "";
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  width: 18px;
-  height: 18px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.92);
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='%233b82f6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 7h8a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V10a3 3 0 0 1 3-3z'/%3E%3Cpath d='M8 11V7a3 3 0 0 1 3-3h8'/%3E%3C/g%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: center;
-  background-size: 12px 12px;
-  pointer-events: none;
-}
-
-.icon-item.copied:hover::after {
-  display: none;
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px var(--shadow);
 }
 
 .icon-item:focus-visible {
-  outline: 2px solid rgba(37, 99, 235, 0.5);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
+  border-color: var(--accent);
 }
 
 .icon-item img {
-  width: 26px;
-  height: 26px;
+  width: 28px;
+  height: 28px;
+  flex: none;
   object-fit: contain;
+}
+
+.icon-item-label {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 0.66rem;
+  line-height: 1.25;
+  text-align: center;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+.icon-item:hover .icon-item-label {
+  color: var(--text);
 }
 
 .copy-badge {
   position: absolute;
-  top: 8px;
-  right: 8px;
+  top: 6px;
+  right: 6px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 2px 8px;
+  padding: 2px 6px;
   border-radius: 999px;
-  background: rgba(37, 99, 235, 0.95);
+  background: var(--accent);
   color: #ffffff;
-  font-size: 0.65rem;
+  font-size: 0.6rem;
   font-weight: 700;
   line-height: 1;
   opacity: 0;
-  transform: translateY(-4px) scale(0.9);
+  transform: translateY(-3px) scale(0.9);
   transition:
     opacity 0.15s ease,
     transform 0.15s ease;
   pointer-events: none;
 }
 
+.icon-item.copied {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
 .icon-item.copied .copy-badge {
   opacity: 1;
   transform: translateY(0) scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+  }
+
+  .icon-item:hover,
+  .color-swatch:hover {
+    transform: none;
+  }
 }

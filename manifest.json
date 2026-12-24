@@ -3,8 +3,21 @@
   "description": "A developer toolkit providing software architecture icons and diagram assets for designing clear system diagrams.",
   "version": "1.0",
   "manifest_version": 3,
+  "permissions": ["clipboardWrite"],
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
   "action": {
     "default_popup": "popup/popup.html",
-    "default_icon": "icon.png"
+    "default_title": "ArchKit",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    }
   }
 }
