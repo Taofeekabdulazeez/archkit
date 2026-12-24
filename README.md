@@ -1,5 +1,7 @@
 # ArchKit
 
+[![Check icon registry](https://github.com/Taofeekabdulazeez/archkit/actions/workflows/check-icons.yml/badge.svg)](https://github.com/Taofeekabdulazeez/archkit/actions/workflows/check-icons.yml)
+
 ArchKit is a Chrome extension that helps developers quickly find and reuse software architecture and hardware icons for system design diagrams. The popup lets you browse a curated icon library, search by name, recolor icons, and copy them directly to the clipboard for use in documentation, slides, and design tools.
 
 ## Features
@@ -122,8 +124,16 @@ for n in (16, 32, 48, 128):
 - When adding many icons, group them by category and keep the labels concise and searchable.
 - Run `node scripts/check-icons.mjs` before committing an icon change.
 
+## Contributing
+
+Contributions are welcome — especially new icons, aliases, and popup polish. See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, icon conventions, and the PR checklist, [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) for community standards, and [CHANGELOG.md](CHANGELOG.md) for release history. Bug reports, feature ideas, and icon requests can be filed using the issue templates in `.github/ISSUE_TEMPLATE/`. Security issues should be reported privately per [SECURITY.md](SECURITY.md).
+
+ArchKit collects no user data; see [PRIVACY.md](PRIVACY.md). Store submission notes are in [docs/STORE_LISTING.md](docs/STORE_LISTING.md).
+
+Every PR that changes icons should pass `node scripts/check-icons.mjs`, which also runs automatically in CI.
+
 ## License
 
 Released under the [MIT License](LICENSE).
 
-The license covers this project's code. If you plan to redistribute or commercialize ArchKit, confirm the provenance and licensing of the SVG assets in [images/](images/) separately — that is not something the MIT license on this repository can grant on their behalf.
+The MIT license covers this project's code. The icon artwork in [images/](images/), `icon.png`, and [icons/](icons/) comes from third-party and mixed sources and is **not** covered by it — see [ASSETS_LICENSE.md](ASSETS_LICENSE.md) for provenance, attribution, and redistribution terms. Confirm those entries are complete before redistributing or commercializing ArchKit.
